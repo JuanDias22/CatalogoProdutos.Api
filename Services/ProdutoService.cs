@@ -1,8 +1,8 @@
-﻿using CatalogoProdutos.Api.Models;
+﻿using CatalogoProdutos.Api.DTOs.Produtos;
+using CatalogoProdutos.Api.Exceptions;
+using CatalogoProdutos.Api.Models;
 using CatalogoProdutos.Api.Repositories.Interfaces;
 using CatalogoProdutos.Api.Services.Interfaces;
-using CatalogoProdutos.Api.Exceptions;
-
 
 namespace CatalogoProdutos.Api.Services;
 
@@ -19,33 +19,45 @@ public class ProdutoService : IProdutoService
         _categoriaRepository = categoriaRepository;
     }
 
-    public async Task<IEnumerable<Produto>> GetAllAsync()
+    public async Task<IEnumerable<ProdutoResponseDto>> GetAllAsync()
     {
-        return await _produtoRepository.GetAllAsync();
+        var produtos = await _produtoRepository.GetAllAsync();
+
+        return produtos.Select(MapToResponse);
     }
 
-    public async Task<Produto?> GetByIdAsync(int id)
+    public async Task<ProdutoResponseDto?> GetByIdAsync(int id)
     {
-        return await _produtoRepository.GetByIdAsync(id);
+        var produto = await _produtoRepository.GetByIdAsync(id);
+
+        return produto is null
+            ? null
+            : MapToResponse(produto);
     }
 
-    public async Task<IEnumerable<Produto>> GetByCategoriaIdAsync(int categoriaId)
+    public async Task<IEnumerable<ProdutoResponseDto>> GetByCategoriaIdAsync(
+        int categoriaId)
     {
-        return await _produtoRepository.GetByCategoriaIdAsync(categoriaId);
+        var produtos = await _produtoRepository
+            .GetByCategoriaIdAsync(categoriaId);
+
+        return produtos.Select(MapToResponse);
     }
 
-    public async Task<Produto> CreateAsync(Produto produto)
+    public async Task<ProdutoResponseDto> CreateAsync(
+        CriarProdutoDto dto)
     {
-        var categoria = await _categoriaRepository.GetByIdAsync(produto.CategoriaId);
+        var categoria = await _categoriaRepository
+            .GetByIdAsync(dto.CategoriaId);
 
         if (categoria is null)
         {
             throw new BusinessException(
-                "A categoria informada não existe.");            
+                "A categoria informada não existe.");
         }
 
         var produtoExistente = await _produtoRepository
-            .GetByNameAsync(produto.Nome);
+            .GetByNameAsync(dto.Nome);
 
         if (produtoExistente is not null)
         {
@@ -53,17 +65,28 @@ public class ProdutoService : IProdutoService
                 "Já existe um produto com esse nome.");
         }
 
+        var produto = new Produto
+        {
+            Nome = dto.Nome,
+            Preco = dto.Preco,
+            Estoque = dto.Estoque,
+            CategoriaId = dto.CategoriaId
+        };
+
         await _produtoRepository.AddAsync(produto);
 
-        return produto;
+        produto.Categoria = categoria;
+
+        return MapToResponse(produto);
     }
 
-    public async Task<Produto> UpdateAsync(
+    public async Task<ProdutoResponseDto> UpdateAsync(
         int id,
-        Produto produto,
+        AtualizarProdutoDto dto,
         bool permitirEstoqueAbaixoDoMinimo)
     {
-        var produtoExistente = await _produtoRepository.GetByIdAsync(id);
+        var produtoExistente = await _produtoRepository
+            .GetByIdAsync(id);
 
         if (produtoExistente is null)
         {
@@ -72,39 +95,40 @@ public class ProdutoService : IProdutoService
         }
 
         var categoria = await _categoriaRepository
-            .GetByIdAsync(produto.CategoriaId);
+            .GetByIdAsync(dto.CategoriaId);
 
         if (categoria is null)
         {
-            throw new InvalidOperationException(
+            throw new BusinessException(
                 "A categoria informada não existe.");
         }
 
         var produtoComMesmoNome = await _produtoRepository
-            .GetByNameAsync(produto.Nome);
+            .GetByNameAsync(dto.Nome);
 
         if (produtoComMesmoNome is not null &&
             produtoComMesmoNome.Id != id)
         {
-            throw new InvalidOperationException(
+            throw new BusinessException(
                 "Já existe outro produto com esse nome.");
         }
 
         if (!permitirEstoqueAbaixoDoMinimo &&
-            produto.Estoque < 5)
+            dto.Estoque < 5)
         {
             throw new BusinessException(
                 "O estoque não pode ser inferior a 5 unidades.");
         }
 
-        produtoExistente.Nome = produto.Nome;
-        produtoExistente.Preco = produto.Preco;
-        produtoExistente.Estoque = produto.Estoque;
-        produtoExistente.CategoriaId = produto.CategoriaId;
+        produtoExistente.Nome = dto.Nome;
+        produtoExistente.Preco = dto.Preco;
+        produtoExistente.Estoque = dto.Estoque;
+        produtoExistente.CategoriaId = dto.CategoriaId;
+        produtoExistente.Categoria = categoria;
 
         await _produtoRepository.UpdateAsync(produtoExistente);
 
-        return produtoExistente;
+        return MapToResponse(produtoExistente);
     }
 
     public async Task DeleteAsync(int id)
@@ -113,7 +137,7 @@ public class ProdutoService : IProdutoService
 
         if (produto is null)
         {
-            throw new KeyNotFoundException(
+            throw new NotFoundException(
                 "Produto não encontrado.");
         }
 
@@ -124,5 +148,19 @@ public class ProdutoService : IProdutoService
         }
 
         await _produtoRepository.DeleteAsync(produto);
+    }
+
+    private static ProdutoResponseDto MapToResponse(
+        Produto produto)
+    {
+        return new ProdutoResponseDto
+        {
+            Id = produto.Id,
+            Nome = produto.Nome,
+            Preco = produto.Preco,
+            Estoque = produto.Estoque,
+            CategoriaId = produto.CategoriaId,
+            CategoriaNome = produto.Categoria?.Nome ?? string.Empty
+        };
     }
 }

@@ -1,18 +1,21 @@
-﻿using CatalogoProdutos.Api.Models;
+﻿using CatalogoProdutos.Api.DTOs.Produtos;
 
 namespace CatalogoProdutos.Api.Services.Interfaces;
 
 public interface IProdutoService
 {
-    Task<IEnumerable<Produto>> GetAllAsync();
+    Task<IEnumerable<ProdutoResponseDto>> GetAllAsync();
 
-    Task<Produto?> GetByIdAsync(int id);
+    Task<ProdutoResponseDto?> GetByIdAsync(int id);
 
-    Task<IEnumerable<Produto>> GetByCategoriaIdAsync(int categoriaId);
+    Task<IEnumerable<ProdutoResponseDto>> GetByCategoriaIdAsync(int categoriaId);
 
-    Task<Produto> CreateAsync(Produto produto);
+    Task<ProdutoResponseDto> CreateAsync(CriarProdutoDto dto);
 
-    Task<Produto> UpdateAsync(int id, Produto produto, bool permitirEstoqueAbaixoDoMinimo);
+    Task<ProdutoResponseDto> UpdateAsync(
+        int id,
+        AtualizarProdutoDto dto,
+        bool permitirEstoqueAbaixoDoMinimo);
 
     Task DeleteAsync(int id);
 }
