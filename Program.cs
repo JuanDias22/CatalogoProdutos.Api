@@ -6,6 +6,8 @@ using CatalogoProdutos.Api.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using CatalogoProdutos.Api.Middleware;
 using FluentValidation;
+using CatalogoProdutos.Api.Models;
+using CatalogoProdutos.Api.DTOs.Categorias;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -31,6 +33,22 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
+
+using (var scope = app.Services.CreateScope())
+{
+    var context = scope.ServiceProvider
+        .GetRequiredService<AppDbContext>();
+
+    if (!context.Categorias.Any(c => c.Nome == "Sem Categoria"))
+    {
+        context.Categorias.Add(new Categoria
+        {
+            Nome = "Sem Categoria"
+        });
+
+        context.SaveChanges();
+    }
+}
 
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 

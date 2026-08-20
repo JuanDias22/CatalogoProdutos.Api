@@ -94,6 +94,32 @@ public class CategoriaService : ICategoriaService
                 "Categoria não encontrada.");
         }
 
+        if (categoria.Nome == "Sem Categoria")
+        {
+            throw new BusinessException(
+                "A categoria padrão não pode ser removida.");
+        }
+
+        var categoriaPadrao = await _categoriaRepository
+            .GetByNameAsync("Sem Categoria");
+
+        if (categoriaPadrao is null)
+        {
+            throw new BusinessException(
+                "A categoria padrão não está disponível.");
+        }
+
+        var produtos = await _produtoRepository
+            .GetByCategoriaIdAsync(id);
+
+        foreach (var produto in produtos)
+        {
+            produto.CategoriaId = categoriaPadrao.Id;
+            produto.Categoria = categoriaPadrao;
+
+            await _produtoRepository.UpdateAsync(produto);
+        }
+
         await _categoriaRepository.DeleteAsync(categoria);
     }
 

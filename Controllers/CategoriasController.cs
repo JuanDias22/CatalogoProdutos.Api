@@ -71,4 +71,12 @@ public class CategoriasController : ControllerBase
         return Ok(produtos);
     }
 
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> Excluir(int id)
+    {
+        await _categoriaService.DeleteAsync(id);
+
+        return NoContent();
+    }
+
 }
