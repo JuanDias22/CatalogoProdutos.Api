@@ -3,6 +3,7 @@ using CatalogoProdutos.Api.Exceptions;
 using CatalogoProdutos.Api.Models;
 using CatalogoProdutos.Api.Repositories.Interfaces;
 using CatalogoProdutos.Api.Services.Interfaces;
+using CatalogoProdutos.Api.DTOs.Categorias;
 
 namespace CatalogoProdutos.Api.Services;
 
@@ -129,6 +130,32 @@ public class ProdutoService : IProdutoService
         await _produtoRepository.UpdateAsync(produtoExistente);
 
         return MapToResponse(produtoExistente);
+    }
+
+    public async Task<IEnumerable<CategoriaResponseDto>>
+    GetCategoriasByProdutoIdAsync(int produtoId)
+    {
+        var produto = await _produtoRepository.GetByIdAsync(produtoId);
+
+        if (produto is null)
+        {
+            throw new NotFoundException(
+                "Produto não encontrado.");
+        }
+
+        if (produto.Categoria is null)
+        {
+            return Enumerable.Empty<CategoriaResponseDto>();
+        }
+
+        return new[]
+        {
+        new CategoriaResponseDto
+        {
+            Id = produto.Categoria.Id,
+            Nome = produto.Categoria.Nome
+        }
+    };
     }
 
     public async Task DeleteAsync(int id)

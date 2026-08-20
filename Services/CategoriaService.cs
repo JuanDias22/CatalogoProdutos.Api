@@ -3,17 +3,21 @@ using CatalogoProdutos.Api.Exceptions;
 using CatalogoProdutos.Api.Models;
 using CatalogoProdutos.Api.Repositories.Interfaces;
 using CatalogoProdutos.Api.Services.Interfaces;
+using CatalogoProdutos.Api.DTOs.Produtos;
 
 namespace CatalogoProdutos.Api.Services;
 
 public class CategoriaService : ICategoriaService
 {
     private readonly ICategoriaRepository _categoriaRepository;
+    private readonly IProdutoRepository _produtoRepository;
 
     public CategoriaService(
-        ICategoriaRepository categoriaRepository)
+    ICategoriaRepository categoriaRepository,
+    IProdutoRepository produtoRepository)
     {
         _categoriaRepository = categoriaRepository;
+        _produtoRepository = produtoRepository;
     }
 
     public async Task<IEnumerable<CategoriaResponseDto>> GetAllAsync()
@@ -52,6 +56,32 @@ public class CategoriaService : ICategoriaService
         await _categoriaRepository.AddAsync(categoria);
 
         return MapToResponse(categoria);
+    }
+
+    public async Task<IEnumerable<ProdutoResponseDto>>
+    GetProdutosByCategoriaIdAsync(int categoriaId)
+    {
+        var categoria = await _categoriaRepository
+            .GetByIdAsync(categoriaId);
+
+        if (categoria is null)
+        {
+            throw new NotFoundException(
+                "Categoria não encontrada.");
+        }
+
+        var produtos = await _produtoRepository
+            .GetByCategoriaIdAsync(categoriaId);
+
+        return produtos.Select(produto => new ProdutoResponseDto
+        {
+            Id = produto.Id,
+            Nome = produto.Nome,
+            Preco = produto.Preco,
+            Estoque = produto.Estoque,
+            CategoriaId = produto.CategoriaId,
+            CategoriaNome = categoria.Nome
+        });
     }
 
     public async Task DeleteAsync(int id)

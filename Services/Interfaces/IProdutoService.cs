@@ -1,4 +1,5 @@
 ﻿using CatalogoProdutos.Api.DTOs.Produtos;
+using CatalogoProdutos.Api.DTOs.Categorias;
 
 namespace CatalogoProdutos.Api.Services.Interfaces;
 
@@ -9,6 +10,8 @@ public interface IProdutoService
     Task<ProdutoResponseDto?> GetByIdAsync(int id);
 
     Task<IEnumerable<ProdutoResponseDto>> GetByCategoriaIdAsync(int categoriaId);
+
+    Task<IEnumerable<CategoriaResponseDto>> GetCategoriasByProdutoIdAsync(int produtoId);
 
     Task<ProdutoResponseDto> CreateAsync(CriarProdutoDto dto);
 
