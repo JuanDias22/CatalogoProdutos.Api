@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using CatalogoProdutos.Api.Middleware;
 using FluentValidation;
 using CatalogoProdutos.Api.Models;
-using CatalogoProdutos.Api.DTOs.Categorias;using System.Reflection;
+using System.Reflection;
 
 var builder = WebApplication.CreateBuilder(args);
 
