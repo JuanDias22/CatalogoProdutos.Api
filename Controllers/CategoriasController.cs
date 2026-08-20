@@ -21,6 +21,9 @@ public class CategoriasController : ControllerBase
         _validator = validator;
     }
 
+    /// <summary>
+    /// Cria uma nova categoria.
+    /// </summary>
     [HttpPost]
     public async Task<IActionResult> Criar(
         CriarCategoriaDto dto)
@@ -40,6 +43,9 @@ public class CategoriasController : ControllerBase
             categoria);
     }
 
+    /// <summary>
+    /// Retorna todas as categorias.
+    /// </summary>
     [HttpGet]
     public async Task<IActionResult> ObterTodas()
     {
@@ -48,6 +54,9 @@ public class CategoriasController : ControllerBase
         return Ok(categorias);
     }
 
+    /// <summary>
+    /// Retorna uma categoria pelo ID.
+    /// </summary>
     [HttpGet("{id:int}")]
     public async Task<IActionResult> ObterPorId(int id)
     {
@@ -62,6 +71,9 @@ public class CategoriasController : ControllerBase
         return Ok(categoria);
     }
 
+    /// <summary>
+    /// Retorna uma categoria pelo ID.
+    /// </summary>
     [HttpGet("{id:int}/produtos")]
     public async Task<IActionResult> ObterProdutos(int id)
     {
@@ -71,6 +83,9 @@ public class CategoriasController : ControllerBase
         return Ok(produtos);
     }
 
+    /// <summary>
+    /// Remove uma categoria.
+    /// </summary>
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Excluir(int id)
     {

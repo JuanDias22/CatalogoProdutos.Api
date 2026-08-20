@@ -24,6 +24,9 @@ public class ProdutosController : ControllerBase
         _atualizarValidator = atualizarValidator;
     }
 
+    /// <summary>
+    /// Cria um novo produto.
+    /// </summary>
     [HttpPost]
     public async Task<IActionResult> Criar(
         CriarProdutoDto dto)
@@ -43,6 +46,9 @@ public class ProdutosController : ControllerBase
             produto);
     }
 
+    /// <summary>
+    /// Retorna todos os produtos.
+    /// </summary>
     [HttpGet]
     public async Task<IActionResult> ObterTodos()
     {
@@ -51,6 +57,9 @@ public class ProdutosController : ControllerBase
         return Ok(produtos);
     }
 
+    /// <summary>
+    /// Retorna um produto pelo ID.
+    /// </summary>
     [HttpGet("{id:int}")]
     public async Task<IActionResult> ObterPorId(int id)
     {
@@ -65,6 +74,9 @@ public class ProdutosController : ControllerBase
         return Ok(produto);
     }
 
+    /// <summary>
+    /// Atualiza um produto.
+    /// </summary>
     [HttpPut("{id:int}")]
     public async Task<IActionResult> Atualizar(
         int id,
@@ -87,6 +99,9 @@ public class ProdutosController : ControllerBase
         return Ok(produto);
     }
 
+    /// <summary>
+    /// Retorna as categorias associadas ao produto.
+    /// </summary>
     [HttpGet("{id:int}/categorias")]
     public async Task<IActionResult> ObterCategorias(int id)
     {
@@ -96,6 +111,9 @@ public class ProdutosController : ControllerBase
         return Ok(categorias);
     }
 
+    /// <summary>
+    /// Remove um produto.
+    /// </summary>
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> Excluir(int id)
     {

@@ -1,6 +1,7 @@
 ﻿using System.Net;
 using System.Text.Json;
 using CatalogoProdutos.Api.Exceptions;
+using CatalogoProdutos.Api.Models;
 
 namespace CatalogoProdutos.Api.Middleware;
 
@@ -34,8 +35,8 @@ public class ExceptionHandlingMiddleware
     }
 
     private static async Task HandleExceptionAsync(
-        HttpContext context,
-        Exception exception)
+    HttpContext context,
+    Exception exception)
     {
         var statusCode = exception switch
         {
@@ -44,10 +45,17 @@ public class ExceptionHandlingMiddleware
             _ => HttpStatusCode.InternalServerError
         };
 
-        var response = new
+        var message = exception switch
         {
-            status = (int)statusCode,
-            message = exception.Message
+            NotFoundException => exception.Message,
+            BusinessException => exception.Message,
+            _ => "Ocorreu um erro interno no servidor."
+        };
+
+        var response = new ErrorResponse
+        {
+            Status = (int)statusCode,
+            Message = message
         };
 
         context.Response.ContentType = "application/json";

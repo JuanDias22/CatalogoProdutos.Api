@@ -7,7 +7,7 @@ using Microsoft.EntityFrameworkCore;
 using CatalogoProdutos.Api.Middleware;
 using FluentValidation;
 using CatalogoProdutos.Api.Models;
-using CatalogoProdutos.Api.DTOs.Categorias;
+using CatalogoProdutos.Api.DTOs.Categorias;using System.Reflection;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -30,7 +30,23 @@ builder.Services.AddScoped<ICategoriaService, CategoriaService>();
 
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new Microsoft.OpenApi.Models.OpenApiInfo
+    {
+        Title = "Catálogo de Produtos API",
+        Version = "v1",
+        Description = "API RESTful para gerenciamento de produtos e categorias."
+    });
+
+    var xmlFile = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
+
+    var xmlPath = Path.Combine(
+        AppContext.BaseDirectory,
+        xmlFile);
+
+    options.IncludeXmlComments(xmlPath);
+});
 
 var app = builder.Build();
 
